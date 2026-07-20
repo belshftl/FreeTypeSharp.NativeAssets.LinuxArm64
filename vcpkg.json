@@ -1,0 +1,8 @@
+{
+	"name": "freetypesharp-native-linux-arm64-build",
+	"version-string": "1.0.0",
+	"builtin-baseline": "cd61e1e26a038e82d6550a3ebbe0fbbfe7da78e3",
+	"dependencies": [
+		"libpng"
+	]
+}

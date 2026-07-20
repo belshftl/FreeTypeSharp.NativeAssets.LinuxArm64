@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+		<NoBuild>true</NoBuild>
+		<PackageOutputPath>../artifacts/packages</PackageOutputPath>
+
+		<PackageId>AtBelshftl.FreeTypeSharp.NativeAssets.LinuxArm64</PackageId>
+		<Version>1.0.0</Version>
+		<Authors>AtBelshftl</Authors>
+		<Description>unofficial linux-arm64 builds of libfreetype for use with FreeTypeSharp; not affiliated with the FreeTypeSharp project</Description>
+		<PackageTags>freetype freetypesharp native linux arm64</PackageTags>
+		<PackageLicenseExpression>FTL AND libpng-2.0 AND Zlib</PackageLicenseExpression>
+		<RepositoryUrl>https://github.com/belshftl/FreeTypeSharp.NativeAssets.LinuxArm64</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="../artifacts/stage/runtimes/linux-arm64/native/libfreetype.so" Pack="true" PackagePath="runtimes/linux-arm64/native/libfreetype.so" />
+		<None Include="../artifacts/stage/THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" />
+	</ItemGroup>
+</Project>

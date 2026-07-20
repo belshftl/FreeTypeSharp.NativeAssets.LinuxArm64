@@ -1,0 +1,6 @@
+/.cache/
+/.deps/
+/artifacts/
+/build/
+/package/bin/
+/package/obj/
