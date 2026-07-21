@@ -1,22 +1,19 @@
-name: Build native lib and package
+name: Build, package, and push
 
 on:
-  workflow_dispatch:
-    inputs:
-      package_version:
-        description: NuGet package version
-        required: false
-        default: 1.0.0
   push:
     tags:
       - 'v*'
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   build:
     runs-on: ubuntu-22.04-arm
+    environment: nuget
+
     container:
       image: ubuntu:22.04 # glibc 2.35
 
@@ -31,6 +28,7 @@ jobs:
         run: |
           apt-get update -y
           apt-get install -y --no-install-recommends binutils build-essential ca-certificates cmake curl file git ninja-build pkg-config python3 tar unzip zip
+          rm -rf /var/lib/apt/lists/*
 
       - name: Cache vcpkg binary artifacts
         uses: actions/cache@v4
@@ -48,27 +46,34 @@ jobs:
       - name: Select package version
         shell: bash
         run: |
-          version='${{ github.event.inputs.package_version }}'
-          if [[ -z "$version" && "$GITHUB_REF" == refs/tags/v* ]]; then
-            version=${GITHUB_REF#refs/tags/v}
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if [[ -z "$version" || "$version" == "$GITHUB_REF_NAME" ]]; then
+            printf 'error: release tag must have the form v<version>\n' >&2
+            exit 1
           fi
-          printf 'PACKAGE_VER=%s\n' "${version:-1.0.0}" >> "$GITHUB_ENV"
+          printf 'PACKAGE_VER=%s\n' "$version" >> "$GITHUB_ENV"
 
       - name: Pack NuGet package
         run: |
           dotnet pack package/FreeTypeSharp.NativeAssets.LinuxArm64.csproj -c Release -p:PackageVersion="$PACKAGE_VER"
 
-      - name: Write sha256sums
-        shell: bash
-        run: |
-          cd artifacts
-          find packages stage -type f -print0 | sort -z | xargs -0 sha256sum > sha256sums
-
-      - uses: actions/upload-artifact@v4
+      - name: Obtain temporary NuGet API key
+        uses: NuGet/login@v1
+        id: nuget-login
         with:
-          name: freetypesharp-native-linux-arm64-${{ env.PACKAGE_VER }}
-          path: |
-            artifacts/packages/*.nupkg
-            artifacts/stage/runtimes/linux-arm64/native/libfreetype.so
-            artifacts/sha256sums
-          if-no-files-found: error
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish to NuGet.org
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(artifacts/packages/*.nupkg)
+          if ((${#packages[@]} != 1)); then
+            printf 'error: expected exactly one .nupkg, found %d\n' "${#packages[@]}" >&2
+            exit 1
+          fi
+          dotnet nuget push "${packages[0]}" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
