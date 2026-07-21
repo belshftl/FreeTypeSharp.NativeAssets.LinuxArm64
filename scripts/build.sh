@@ -131,15 +131,24 @@ PY
 
 printf 'staged: %s\n' "$dst"
 
-notices="$stage/THIRD-PARTY-NOTICES.txt"
+license="$stage/LICENSE.txt"
 {
 	cat <<'EOF'
-FreeType
-========
+Licensing/copyright information
+===============================
 
-This software is based in part of the work of the FreeType Team.
+This package contains a binary assembled from components distributed under
+the following licenses:
 
-The complete FreeType Project License follows.
+- FreeType: FreeType License (FTL)
+- libpng: PNG Reference Library version 2 license
+- zlib: zlib License
+
+This software is based in part on the work of the FreeType Team.
+
+
+FreeType License (FTL)
+======================
 
 EOF
 
@@ -148,10 +157,8 @@ EOF
 	cat <<'EOF'
 
 
-libpng
-======
-
-libpng is statically linked into libfreetype.so.
+PNG Reference Library version 2 license
+=======================================
 
 EOF
 
@@ -160,12 +167,10 @@ EOF
 	cat <<'EOF'
 
 
-zlib
-====
-
-zlib is statically linked into libfreetype.so.
+zlib License
+============
 
 EOF
 
 	cat "$build/vcpkg_installed/$triplet/share/zlib/copyright"
-} > "$notices"
+} > "$license"
